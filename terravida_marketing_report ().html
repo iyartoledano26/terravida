@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terra Vida — מערכת עבודה פנימית</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F6F2;--surface:#FFFFFF;--border:#E8E6DF;
+  --text:#1A1916;--muted:#6B6960;--hint:#9B9890;
+  --green:#0F6E56;--green-bg:#E1F5EE;--green-mid:#1D9E75;
+  --amber:#854F0B;--amber-bg:#FAEEDA;--amber-mid:#EF9F27;
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+  --purple:#534AB7;--purple-bg:#EEEDFE;
+  --coral:#993C1D;--coral-bg:#FAECE7;
+  --gray-bg:#F1EFE8;--gray:#5F5E5A;
+  --r-md:8px;--r-lg:12px;--r-xl:16px;
+}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl}
+a{color:inherit;text-decoration:none}
+
+/* NAV */
+.nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:stretch;gap:0;position:sticky;top:0;z-index:100}
+.nav-brand{display:flex;align-items:center;gap:10px;padding:1rem 1.5rem 1rem 0;border-left:1px solid var(--border);margin-left:1rem}
+.brand-dot{width:10px;height:10px;border-radius:50%;background:var(--green)}
+.brand-name{font-size:15px;font-weight:600;color:var(--text)}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.nav-tabs{display:flex;align-items:stretch;gap:0;flex:1}
+.nav-tab{display:flex;align-items:center;gap:7px;padding:0 1.25rem;font-size:13px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer;transition:color .15s;white-space:nowrap}
+.nav-tab:hover{color:var(--text)}
+.nav-tab.active{color:var(--green);border-bottom-color:var(--green)}
+.nav-tab svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0}
+.nav-links{display:flex;align-items:center;gap:8px;margin-right:auto;padding-right:0}
+.ext-btn{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:6px 12px;border-radius:var(--r-md);border:1px solid var(--border);color:var(--muted);background:var(--bg);cursor:pointer;transition:all .15s}
+.ext-btn:hover{background:var(--surface);color:var(--text);border-color:#C8C6BE}
+.ext-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+/* PAGES */
+.page{display:none;padding:2rem;max-width:820px;margin:0 auto}
+.page.active{display:block}
+
+/* SECTIONS */
+.section{margin-bottom:2rem}
+.section-label{font-size:10px;font-weight:600;color:var(--hint);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid var(--border)}
+.section-label.hl{color:var(--green);border-bottom-color:var(--green);border-bottom-width:2px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1rem 1.25rem}
+.card.hl{border:2px solid var(--green)}
+
+/* PIPELINE */
+.pipeline{display:flex;border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--border)}
+.ps{flex:1;padding:.85rem;text-align:center}
+.ps-lbl{font-size:10px;font-weight:600;margin-bottom:4px}
+.ps-val{font-size:26px;font-weight:600}
+.ps-sub{font-size:11px;margin-top:2px;opacity:.7}
+.ps-sold{background:#E1F5EE}.ps-sold .ps-lbl,.ps-sold .ps-sub{color:#0F6E56}.ps-sold .ps-val{color:#0B5240}
+.ps-hot{background:#FAECE7}.ps-hot .ps-lbl,.ps-hot .ps-sub{color:#D85A30}.ps-hot .ps-val{color:#993C1D}
+.ps-open{background:#EEEDFE}.ps-open .ps-lbl,.ps-open .ps-sub{color:#7F77DD}.ps-open .ps-val{color:#534AB7}
+.ps-internal{background:#F1EFE8}.ps-internal .ps-lbl,.ps-internal .ps-sub{color:#5F5E5A}.ps-internal .ps-val{color:#444441}
+
+/* VILLA GRID */
+.villa-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.villa{aspect-ratio:1;border-radius:var(--r-md);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;cursor:default;border:1px solid transparent;position:relative}
+.villa-num{font-size:10px;font-weight:600}
+.villa-lbl{font-size:8px;margin-top:2px;opacity:.8}
+.v-sold{background:#E1F5EE;color:#0B5240;border-color:#9FE1CB}
+.v-hot{background:#FAECE7;color:#993C1D;border-color:#F5C4B3}
+.v-open{background:#EEEDFE;color:#534AB7;border-color:#CECBF6}
+.v-internal{background:#F1EFE8;color:#444441;border-color:#D3D1C7}
+.villa-legend{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.vl-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.vl-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* CHANNELS */
+.ch-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.ch-row:last-child{border-bottom:none}
+.ch-icon{font-size:20px;width:30px;text-align:center;flex-shrink:0}
+.ch-name{font-size:14px;font-weight:500;flex:1}
+.ch-det{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.tg{background:#E1F5EE;color:#0B5240}
+.ta{background:#FAEEDA;color:#633806}
+.tgr{background:#F1EFE8;color:#444441}
+.tp{background:#EEEDFE;color:#3C3489}
+.tb{background:#E6F1FB;color:#0C447C}
+
+/* ROADMAP */
+.rm-row{display:flex;gap:0;align-items:stretch}
+.rm-tl{width:28px;flex-shrink:0;display:flex;flex-direction:column;align-items:center}
+.rm-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.rm-line{flex:1;width:2px;background:var(--border);margin:3px 0}
+.rm-block:last-child .rm-line{display:none}
+.rm-content{flex:1;padding-bottom:20px;padding-right:10px}
+.rm-block:last-child .rm-content{padding-bottom:0}
+.rm-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.rm-title{font-size:14px;font-weight:600;color:var(--text)}
+.rm-date{font-size:10px;font-weight:600;padding:2px 9px;border-radius:20px;margin-right:auto}
+.rm-badge{font-size:10px;font-weight:600;padding:2px 9px;border-radius:20px}
+.rm-items{display:flex;flex-direction:column;gap:6px}
+.rm-item{display:flex;gap:7px;font-size:13px;color:var(--muted);line-height:1.5}
+.rm-idot{width:4px;height:4px;border-radius:50%;background:#C8C6BE;flex-shrink:0;margin-top:7px}
+.rm-item b{color:var(--text);font-weight:500}
+.rm-alert{background:#FAEEDA;border:1px solid #FAC775;border-radius:var(--r-md);padding:7px 10px;margin-top:8px;font-size:12px;color:#633806}
+.rm-stat{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+.rm-stat span{background:var(--bg);border-radius:var(--r-md);padding:4px 10px;font-size:11px;color:var(--muted)}
+.rm-stat b{color:var(--text)}
+.d-now{background:var(--green)}
+.d-next{background:transparent;border:2px solid var(--green-mid)}
+.d-prep{background:var(--amber-mid)}
+.d-future{background:transparent;border:2px solid var(--purple)}
+.date-now{background:var(--green-bg);color:#0B5240}
+.date-next{background:var(--green-bg);color:#0B5240}
+.date-prep{background:var(--amber-bg);color:#633806}
+.date-future{background:var(--purple-bg);color:#3C3489}
+.badge-now{background:var(--green-bg);color:#0B5240}
+.badge-next{background:var(--purple-bg);color:#3C3489}
+.badge-prep{background:var(--amber-bg);color:#633806}
+.badge-future{background:var(--gray-bg);color:var(--gray)}
+
+/* CONTENT PLAN */
+.phase-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.phase-card{background:var(--bg);border-radius:var(--r-md);padding:10px;text-align:center}
+.phase-lbl{font-size:10px;font-weight:600;color:var(--muted);margin-bottom:8px}
+.phase-asset{font-size:11px;color:var(--text);margin-bottom:3px}
+.total-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.total-box{background:var(--green-bg);border-radius:var(--r-md);padding:8px;text-align:center}
+.total-val{font-size:20px;font-weight:600;color:var(--green)}
+.total-lbl{font-size:10px;color:#0B5240;margin-top:2px}
+
+/* TEAM / BROKERS */
+.person-row{display:flex;align-items:center;gap:12px;padding:.75rem 0;border-bottom:1px solid var(--border)}
+.person-row:last-child{border-bottom:none}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.av-g{background:#E1F5EE;color:#0B5240}
+.av-b{background:#E6F1FB;color:#0C447C}
+.av-a{background:#FAEEDA;color:#633806}
+.av-p{background:#EEEDFE;color:#3C3489}
+.av-t{background:#D0F0E6;color:#085041}
+.av-gr{background:#F1EFE8;color:#444441}
+.av-c{background:#FAECE7;color:#712B13}
+.pinfo{flex:1}
+.pname{font-size:14px;font-weight:500}
+.pdet{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* BUDGET TABLE */
+.budget-table{width:100%;border-collapse:collapse;font-size:12px}
+.budget-table th{font-size:10px;font-weight:600;color:var(--hint);text-align:right;padding:7px 8px;background:var(--bg);border:1px solid var(--border)}
+.budget-table td{padding:8px;border:1px solid var(--border);color:var(--text)}
+.budget-table tr:nth-child(even) td{background:#FAFAF8}
+.budget-table .tr-total td{background:var(--green-bg);color:var(--green);font-weight:600}
+.budget-table .roei{color:var(--coral);font-weight:600}
+.pb{display:inline-block;font-size:10px;padding:1px 7px;border-radius:20px}
+.pb-p1{background:#EEEDFE;color:#3C3489}
+.pb-p2{background:#E6F1FB;color:#0C447C}
+.pb-prep{background:#FAEEDA;color:#633806}
+.pb-bridge{background:#F1EFE8;color:#444441}
+.bar-wrap{background:var(--bg);border-radius:20px;height:8px;overflow:hidden;margin-top:4px}
+.bar{height:8px;border-radius:20px}
+
+/* PAYMENT TRACKER */
+.pt-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem}
+.pt-metric{background:var(--bg);border-radius:var(--r-md);padding:1rem;text-align:center}
+.pt-val{font-size:20px;font-weight:600;color:var(--text)}
+.pt-lbl{font-size:11px;color:var(--muted);margin-top:4px}
+.pt-section{font-size:11px;font-weight:600;color:var(--muted);margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.pt-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:0.5px solid var(--border)}
+.pt-row:last-child{border-bottom:none}
+.pt-name{font-size:13px;font-weight:500;flex:1}
+.pt-period{font-size:11px;color:var(--muted)}
+.pt-plan{font-size:13px;font-weight:500;min-width:60px;text-align:left;color:var(--text)}
+.pt-actual-wrap{display:flex;flex-direction:column;align-items:flex-start}
+.pt-actual-lbl{font-size:9px;color:var(--hint);margin-bottom:2px}
+.pt-actual{width:72px;font-size:12px;padding:3px 6px;border:0.5px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--text);text-align:left}
+.pt-actual:focus{outline:none;border-color:var(--green-mid)}
+.status-btn{font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px;border:0.5px solid var(--border);cursor:pointer;min-width:72px;text-align:center;background:var(--bg);color:var(--muted)}
+.status-btn.paid{background:#E1F5EE;color:#0B5240;border-color:#9FE1CB}
+.status-btn.partial{background:#FAEEDA;color:#633806;border-color:#FAC775}
+.pt-progress{background:var(--bg);border-radius:20px;height:6px;overflow:hidden;margin-bottom:1.25rem}
+.pt-bar{height:6px;border-radius:20px;background:var(--green-mid);transition:width .4s}
+.save-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:10px;font-size:13px;font-weight:500;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-md);cursor:pointer;color:var(--text);margin-top:12px;font-family:'Heebo',sans-serif}
+.save-btn:hover{background:var(--surface)}
+.saved-msg{font-size:12px;color:var(--green);text-align:center;margin-top:8px;min-height:18px}
+.note-area{width:100%;font-size:13px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--text);resize:vertical;font-family:'Heebo',sans-serif}
+.note-area:focus{outline:none;border-color:var(--green-mid)}
+
+/* LINKS PAGE */
+.links-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.link-card{display:flex;align-items:center;gap:14px;padding:1rem 1.25rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);cursor:pointer;transition:all .15s;text-decoration:none;color:var(--text)}
+.link-card:hover{border-color:#C8C6BE;background:#FAFAF8}
+.link-icon{width:42px;height:42px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.link-name{font-size:14px;font-weight:500}
+.link-url{font-size:11px;color:var(--muted);margin-top:2px}
+.link-arrow{margin-right:auto;color:var(--hint);font-size:18px}
+
+.note{font-size:11px;color:var(--hint);margin-top:8px;line-height:1.6}
+.divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+.ext-link-inline{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--blue);text-decoration:none;border:1px solid #B5D4F4;border-radius:var(--r-md);padding:3px 9px;background:var(--blue-bg);font-weight:500}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="brand-dot"></div>
+    <div>
+      <div class="brand-name">Terra Vida</div>
+      <div class="brand-sub">מערכת עבודה פנימית</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showPage('overview')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      סקירה
+    </div>
+    <div class="nav-tab" onclick="showPage('roadmap')">
+      <svg viewBox="0 0 24 24"><path d="M3 12h18M3 6l6 6-6 6"/></svg>
+      תוכנית קדימה
+    </div>
+    <div class="nav-tab" onclick="showPage('payments')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      תשלומים
+    </div>
+    <div class="nav-tab" onclick="showPage('team')">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.87"/></svg>
+      צוות
+    </div>
+    <div class="nav-tab" onclick="showPage('tasks')">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      משימות ולידים
+    </div>
+    <div class="nav-tab" onclick="showPage('links')">
+      <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      קישורים
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="https://terra-vida.life" target="_blank" class="ext-btn">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      אתר
+    </a>
+    <a href="https://www.instagram.com/terravidakp" target="_blank" class="ext-btn">
+      <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+      אינסטגרם
+    </a>
+  </div>
+</nav>
+
+<!-- ══════════════════════ PAGE: OVERVIEW ══════════════════════ -->
+<div class="page active" id="page-overview">
+
+  <div class="section">
+    <div class="section-label">מצב מכירות — Phase 1 · 16 וילות</div>
+    <div class="pipeline">
+      <div class="ps ps-sold"><div class="ps-lbl">נסגרו</div><div class="ps-val">12</div><div class="ps-sub">כולל וילה 9 — פנימי</div></div>
+      <div class="ps ps-hot"><div class="ps-lbl">חמים מאוד</div><div class="ps-val">2</div><div class="ps-sub">בתהליך</div></div>
+      <div class="ps ps-open"><div class="ps-lbl">נותרו למכירה</div><div class="ps-val">3</div><div class="ps-sub">2, 12, 14</div></div>
+      <div class="ps ps-internal"><div class="ps-lbl">פנימי</div><div class="ps-val">1</div><div class="ps-sub">קרן וגלרון — וילה 9</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Phase 2 · 19 וילות — Pre-Sale</div>
+    <div class="pipeline">
+      <div class="ps" style="background:#E6F1FB"><div class="ps-lbl" style="color:#185FA5">סטטוס</div><div class="ps-val" style="color:#0C447C">Pre-Sale</div><div class="ps-sub" style="color:#185FA5">שיווק פעיל</div></div>
+      <div class="ps" style="background:#F7F6F2"><div class="ps-lbl" style="color:#6B6960">וילות</div><div class="ps-val" style="color:#1A1916">19</div><div class="ps-sub" style="color:#6B6960">סה"כ Phase 2</div></div>
+      <div class="ps" style="background:#E1F5EE"><div class="ps-lbl" style="color:#0F6E56">הפצה מתוכננת</div><div class="ps-val" style="color:#0B5240">1.8</div><div class="ps-sub" style="color:#0F6E56">תחילת קמפיין</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">מפת וילות</div>
+    <div class="card">
+      <div class="villa-grid" id="villa-grid"></div>
+      <div class="villa-legend">
+        <div class="vl-item"><div class="vl-dot" style="background:#E1F5EE;border:1px solid #9FE1CB"></div>נסגר</div>
+        <div class="vl-item"><div class="vl-dot" style="background:#FAECE7;border:1px solid #F5C4B3"></div>חם מאוד</div>
+        <div class="vl-item"><div class="vl-dot" style="background:#EEEDFE;border:1px solid #CECBF6"></div>פתוח</div>
+        <div class="vl-item"><div class="vl-dot" style="background:#F1EFE8;border:1px solid #D3D1C7"></div>פנימי</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label hl">ערוצי שיווק פעילים</div>
+    <div class="card hl">
+      <div class="ch-row">
+        <div class="ch-icon">📸</div>
+        <div style="flex:1"><div class="ch-name">אינסטגרם / פייסבוק</div><div class="ch-det">@terravidakp · ממומן אגרסיבי מ-9.7</div></div>
+        <span class="tag tg">פעיל</span>
+        <a href="https://www.instagram.com/terravidakp" target="_blank" class="ext-link-inline">@terravidakp ↗</a>
+      </div>
+      <div class="ch-row">
+        <div class="ch-icon">💬</div>
+        <div style="flex:1"><div class="ch-name">וואטסאפ</div><div class="ch-det">תקשורת ישירה עם לידים חמים</div></div>
+        <span class="tag tg">פעיל</span>
+      </div>
+      <div class="ch-row">
+        <div class="ch-icon">🤝</div>
+        <div style="flex:1"><div class="ch-name">פגישות פרונטליות</div><div class="ch-det">ערוץ ה-conversion המרכזי · 2 חמים בתהליך</div></div>
+        <span class="tag tp">high-touch</span>
+      </div>
+      <div class="ch-row">
+        <div class="ch-icon">🌐</div>
+        <div style="flex:1"><div class="ch-name">אתר Terra Vida</div><div class="ch-det">terra-vida.life</div></div>
+        <span class="tag tg">פעיל</span>
+        <a href="https://terra-vida.life" target="_blank" class="ext-link-inline">אתר ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">תוכנית תוכן — לכל שלב Arquiteteia</div>
+    <div class="card">
+      <div class="phase-grid">
+        <div class="phase-card"><div class="phase-lbl">שלב 1 · Phase 1</div><div class="phase-asset">🎬 2 סרטונים</div><div class="phase-asset">🖼 10 תמונות AI</div><div class="phase-asset">⚡ 3 קליפים</div></div>
+        <div class="phase-card"><div class="phase-lbl">שלב 2 · Phase 2</div><div class="phase-asset">🎬 2 סרטונים</div><div class="phase-asset">🖼 10 תמונות AI</div><div class="phase-asset">⚡ 3 קליפים</div></div>
+        <div class="phase-card"><div class="phase-lbl">שלב 3 · Phase 2</div><div class="phase-asset">🎬 2 סרטונים</div><div class="phase-asset">🖼 10 תמונות AI</div><div class="phase-asset">⚡ 3 קליפים</div></div>
+        <div class="phase-card"><div class="phase-lbl">שלב 4 · Phase 2</div><div class="phase-asset">🎬 2 סרטונים</div><div class="phase-asset">🖼 10 תמונות AI</div><div class="phase-asset">⚡ 3 קליפים</div></div>
+      </div>
+      <div class="total-row">
+        <div class="total-box"><div class="total-val">8</div><div class="total-lbl">סרטונים</div></div>
+        <div class="total-box"><div class="total-val">40</div><div class="total-lbl">תמונות AI</div></div>
+        <div class="total-box"><div class="total-val">12</div><div class="total-lbl">קליפים</div></div>
+      </div>
+      <p class="note">תמונות AI + תמונות מעוצבות מהצלמת · ממומן אגרסיבי על הסרטון הארוך בכל שלב</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ PAGE: ROADMAP ══════════════════════ -->
+<div class="page" id="page-roadmap">
+
+  <div class="section">
+    <div class="section-label">תוכנית קדימה שיווקית</div>
+    <div class="card">
+
+      <div class="rm-block">
+        <div class="rm-row">
+          <div class="rm-tl"><div class="rm-dot d-now"></div><div class="rm-line"></div></div>
+          <div class="rm-content">
+            <div class="rm-head">
+              <div><div class="rm-badge badge-now">פעיל עכשיו</div><div class="rm-title">גשר — הכנות</div></div>
+              <span class="rm-date date-now">18.5 ← 15.7</span>
+            </div>
+            <div class="rm-items">
+              <div class="rm-item"><div class="rm-idot"></div><span>איר וקרן יוצרים תוכן עם מה שיש — פוסטים, סטורים, ממומן קל (~$150)</span></div>
+              <div class="rm-item"><div class="rm-idot"></div><span>Arquiteteia — <b>חוזה נחתם ✓</b> · שבועיים ייצור ל-Phase 1: 2 סרטונים + 10 תמונות לסרטון + 3 קליפים של 5 שניות</span></div>
+              <div class="rm-item"><div class="rm-idot"></div><span>קרן מקדמת <b>שרטוטים והדמיות ל-19 הוילות</b> — נדרש לפני 15.8</span></div>
+            </div>
+            <div class="rm-stat">
+              <span>ממומן קיים: <b>~5,000 צפיות</b></span>
+              <span><b>~10 הודעות</b> נכנסות</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rm-block">
+        <div class="rm-row">
+          <div class="rm-tl"><div class="rm-dot d-next"></div><div class="rm-line"></div></div>
+          <div class="rm-content">
+            <div class="rm-head">
+              <div><div class="rm-badge badge-next">Phase 1 · 16 וילות</div><div class="rm-title">הפצה שלב 1</div></div>
+              <span class="rm-date date-next">15.7 ← 15.8</span>
+            </div>
+            <div class="rm-items">
+              <div class="rm-item"><div class="rm-idot"></div><span><b>רועי זוליכה</b> מנהל ממומן על סרטון 1 · ₪4,000</span></div>
+              <div class="rm-item"><div class="rm-idot"></div><span>10 תמונות AI + 3 קליפים + תמונות מעוצבות מהצלמת</span></div>
+              <div class="rm-item"><div class="rm-idot"></div><span>מטרה: להיראות חזק ו<b>לייצר לידים לניתוב ל-Phase 2</b></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rm-block">
+        <div class="rm-row">
+          <div class="rm-tl"><div class="rm-dot d-prep"></div><div class="rm-line"></div></div>
+          <div class="rm-content">
+            <div class="rm-head">
+              <div><div class="rm-badge badge-prep">הכנות Phase 2</div><div class="rm-title">תיאום וייצור שלבים 2–4</div></div>
+              <span class="rm-date date-prep">15.7 ← 15.8</span>
+            </div>
+            <div class="rm-items">
+              <div class="rm-item"><div class="rm-idot"></div><span>קרן מעבירה שרטוטים והדמיות ל-Arquiteteia · ייצור שלבים 2–4 מתחיל</span></div>
+              <div class="rm-item"><div class="rm-idot"></div><span>תיאום לוח זמנים · ניתוב לידים מ-Phase 1</span></div>
+            </div>
+            <div class="rm-alert">⚡ דד-ליין 15.8: קרן מעבירה שרטוטים והדמיות ל-Arquiteteia</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rm-block">
+        <div class="rm-row">
+          <div class="rm-tl"><div class="rm-dot d-future"></div></div>
+          <div class="rm-content">
+            <div class="rm-head">
+              <div><div class="rm-badge badge-future">Phase 2 · 19 וילות</div><div class="rm-title">הפצה שלבים 2, 3, 4</div></div>
+              <span class="rm-date date-future">1.8 ← 1.11</span>
+            </div>
+            <div class="rm-items">
+              <div class="rm-item"><div class="rm-idot"></div><span>6 סרטונים + 30 תמונות AI + 9 קליפים — <b>ייעודיים ל-19 הוילות</b></span></div>
+              <div class="rm-item"><div class="rm-idot"></div><span><b>₪4,000 לרועי זוליכה</b> בחודש 3 (שלב 3)</span></div>
+              <div class="rm-item"><div class="rm-idot"></div><span>לידים מ-Phase 1 <b>ינותבו ישירות ל-Phase 2</b></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">תקציב שיווק — לפי תקופות</div>
+    <div class="card">
+      <table class="budget-table">
+        <thead><tr><th>תקופה</th><th>תאריכים</th><th>שלב</th><th>Arquiteteia</th><th>רועי זוליכה</th><th>מאיה</th><th>צלם/ת</th><th>סה"כ</th></tr></thead>
+        <tbody>
+          <tr><td>גשר</td><td style="font-size:10px;color:var(--muted)">18.5–15.7</td><td><span class="pb pb-bridge">הכנות</span></td><td>~$670</td><td>—</td><td>—</td><td>—</td><td>~$670</td></tr>
+          <tr><td>חודש 1</td><td style="font-size:10px;color:var(--muted)">15.7–15.8</td><td><span class="pb pb-p1">שלב 1</span></td><td>~$1,540</td><td class="roei">₪4,000</td><td>—</td><td>—</td><td>~$1,540 + ₪4,000</td></tr>
+          <tr><td>חודש 2</td><td style="font-size:10px;color:var(--muted)">1.8–1.9</td><td><span class="pb pb-p2">שלב 2</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>חודש 3</td><td style="font-size:10px;color:var(--muted)">1.9–1.10</td><td><span class="pb pb-p2">שלב 3</span></td><td>—</td><td class="roei">₪4,000</td><td>₪2,950</td><td>—</td><td>₪6,950</td></tr>
+          <tr><td>סיום Step 4</td><td style="font-size:10px;color:var(--muted)">1.10–1.11</td><td><span class="pb pb-p2">שלב 4</span></td><td>~$2,210</td><td>—</td><td>—</td><td>—</td><td>~$2,210</td></tr>
+          <tr class="tr-total"><td colspan="3">סה"כ</td><td>$4,420</td><td>₪8,000</td><td>₪2,950</td><td>—</td><td>$4,420 + ₪10,950</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:14px;display:flex;flex-direction:column;gap:7px">
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>Arquiteteia</span><b style="color:#534AB7">₪11,000 · 43%</b></div><div class="bar-wrap"><div class="bar" style="width:43%;background:#534AB7"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>רועי זוליכה</span><b style="color:var(--coral)">₪8,000 · 28%</b></div><div class="bar-wrap"><div class="bar" style="width:28%;background:var(--coral)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>ממומן</span><b style="color:var(--blue)">₪4,800 · 19%</b></div><div class="bar-wrap"><div class="bar" style="width:19%;background:var(--blue)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>צלם/ת</span><b style="color:var(--green)">₪4,800 · 19%</b></div><div class="bar-wrap"><div class="bar" style="width:19%;background:var(--green)"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ PAGE: PAYMENTS ══════════════════════ -->
+<div class="page" id="page-payments">
+
+  <div class="section">
+    <div class="section-label">מעקב תשלומים בפועל</div>
+    <div class="pt-metrics">
+      <div class="pt-metric"><div class="pt-val" id="pt-paid" style="color:var(--green)">₪0</div><div class="pt-lbl">שולם בפועל</div></div>
+      <div class="pt-metric"><div class="pt-val" id="pt-remaining" style="color:var(--coral)">₪25,600</div><div class="pt-lbl">נותר לתשלום</div></div>
+      <div class="pt-metric"><div class="pt-val" id="pt-pct" style="color:var(--amber)">0%</div><div class="pt-lbl">התקדמות</div></div>
+    </div>
+    <div class="pt-progress"><div class="pt-bar" id="pt-bar" style="width:0%"></div></div>
+
+    <div class="card">
+      <div id="pt-rows"></div>
+      <div style="margin-top:14px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">הערות</div>
+        <textarea class="note-area" id="pt-notes" rows="3" placeholder="עיכובים, הנחות, הערות לגבי תשלומים..."></textarea>
+      </div>
+      <button class="save-btn" onclick="savePayments()">💾 שמור מצב</button>
+      <div class="saved-msg" id="pt-saved"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ PAGE: TEAM ══════════════════════ -->
+<div class="page" id="page-team">
+
+  <div class="section">
+    <div class="section-label">צוות שיווק</div>
+    <div class="card">
+      <div class="person-row"><div class="av av-g">אט</div><div class="pinfo"><div class="pname">איר טולדנו — Chief of Marketing & Sales</div><div class="pdet">אחראי על כלל פעילות השיווק והמכירות</div></div><span class="tag tg">פעיל</span></div>
+      <div class="person-row"><div class="av av-b">ק</div><div class="pinfo"><div class="pname">קרן — אדריכלית + ממומן</div><div class="pdet">אחראית על שרטוטים והדמיות ל-19 וילות (דד-ליין 15.8) · מנהלת ממומן · ~5,000 צפיות</div></div><span class="tag tg">פעילה</span></div>
+      <div class="person-row"><div class="av av-c">רז</div><div class="pinfo"><div class="pname">רועי זוליכה — אשף ממומן</div><div class="pdet">₪4,000 בחודש 1 (יולי) + ₪4,000 בחודש 3 (ספטמבר)</div></div><span class="tag tg">פעיל</span></div>
+      <div class="person-row"><div class="av av-gr">?</div><div class="pinfo"><div class="pname">צלם/ת קופנגן</div><div class="pdet">₪800/חודש · תמונות מעוצבות מהשטח</div></div><span class="tag ta">מחפשים</span></div>
+      <div class="person-row"><div class="av av-p">AQ</div><div class="pinfo"><div class="pname">Arquiteteia (ברזיל) — Felipe Assis Pessoa de Souza</div><div class="pdet">חוזה נחתם 8.6.2026 · $4,420 · 4 שלבים · Tropical Vida Group Pte. Ltd.</div></div><span class="tag tg">חתום ✓</span></div>
+      <div class="person-row"><div class="av av-a">מא</div><div class="pinfo"><div class="pname">מאיה אשכנזי — צלמת ועורכת תוכן</div><div class="pdet">יום צילום בקופנגן · סוף ספטמבר · ₪2,950 כולל מע"מ · כולל: 5 רילסים ערוכים, 20 תמונות, חומרי גלם</div></div><span class="tag tb">מתוכנן</span></div>
+      <div class="person-row"><div class="av av-c">מב</div><div class="pinfo"><div class="pname">משה ביזוואי — מפיץ ראשי <span style="font-size:10px;background:#E1F5EE;color:#0B5240;padding:1px 7px;border-radius:10px;margin-right:6px">4 לידים</span></div><div class="pdet">מתווך בין קבוצות · מפיץ ראשי של הפרויקט</div></div><span class="tag tg">פעיל</span></div>
+      <div class="person-row"><div class="av av-gr">אק</div><div class="pinfo"><div class="pname">איתי קדם</div><div class="pdet">מנהלת סושיאל · מרץ–אפריל 2026 · ₪5,000 + מע"מ</div></div><span class="tag tgr">הסתיים</span></div>
+      <div class="person-row"><div class="av av-gr">סש</div><div class="pinfo"><div class="pname">ספיר שגיא</div><div class="pdet">מנהלת סושיאל · עבדנו בעבר</div></div><span class="tag tgr">הסתיים</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">מתווכים</div>
+    <div class="card">
+      <div class="person-row"><div class="av av-t">נז</div><div class="pinfo"><div class="pname">נדב זנדברג — Compass</div><div class="pdet">מלווה משקיעים · עמלה לכל ליד שנסגר</div></div><a href="https://compass-il.co.il" target="_blank" class="ext-link-inline">אתר ↗</a></div>
+      <div class="person-row"><div class="av av-c">מב</div><div class="pinfo"><div class="pname">משה ביזוואי — מפיץ ראשי <span style="font-size:10px;background:#E1F5EE;color:#0B5240;padding:1px 7px;border-radius:10px;margin-right:6px">4 לידים</span></div><div class="pdet">מתווך בין קבוצות · מפיץ ראשי של הפרויקט</div></div><span class="tag tg">פעיל</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ PAGE: TASKS & LEADS ══════════════════════ -->
+<div class="page" id="page-tasks">
+<style>
+.tl-section{font-size:11px;font-weight:600;color:var(--muted);margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.07em}
+.tl-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:.5px solid var(--border)}
+.tl-item:last-child{border-bottom:none}
+.tl-check{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--border);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--surface)}
+.tl-check.done{background:var(--green);border-color:var(--green)}
+.tl-check.done::after{content:'✓';color:white;font-size:11px;font-weight:700}
+.tl-text{font-size:13px;color:var(--text);flex:1}
+.tl-text.done-text{text-decoration:line-through;color:var(--hint)}
+.lead-badge{display:inline-block;font-size:10px;padding:1px 7px;border-radius:20px;margin-right:4px}
+.lb-hot{background:#FAECE7;color:#993C1D}
+.lb-warm{background:#FAEEDA;color:#854F0B}
+.lb-cold{background:#F1EFE8;color:#5F5E5A}
+.lb-future{background:#E6F1FB;color:#185FA5}
+.lb-finder{background:#EEEDFE;color:#534AB7}
+.lb-irrelevant{background:#F1EFE8;color:#9B9890}
+.tl-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.save-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:10px;font-size:13px;font-weight:500;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-md);cursor:pointer;color:var(--text);margin-top:12px;font-family:'Heebo',sans-serif}
+.save-btn:hover{background:var(--surface)}
+.saved-msg{font-size:12px;color:var(--green);text-align:center;margin-top:8px;min-height:18px}
+</style>
+
+  <div class="tl-cols">
+
+    <!-- TASKS -->
+    <div>
+      <div class="section-label">משימות משותפות</div>
+      <div class="card" id="tasks-container">
+        <div class="tl-section">משימות כלליות</div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text">להתחיל לעצב מחדש את האתר של פייז 2</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text">לבדוק איך נכנסים לשוק הפולני</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text">לבדוק איך נכנסים לשוק הרוסי</div></div>
+
+        <div class="tl-section">משימות אייר</div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text">למצוא את הדרך הטובה ביותר לתפוס כל מי שבקופנגן ולתאם שיחה עם קרן וגלרון</div></div>
+      </div>
+      <button class="save-btn" onclick="saveTasks()">💾 שמור משימות</button>
+      <div class="saved-msg" id="tasks-saved"></div>
+    </div>
+
+    <!-- LEADS -->
+    <div>
+      <div class="section-label">לידים — הכל</div>
+      <div class="card" id="leads-container">
+
+        <div class="tl-section">לידים — איר</div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>הודעה לחובב ולפוקס</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>הודעה לפורקוש</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>צוות הופמן קופמן</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>יובל פניאן</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>איתן פז</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>ניסים נחום ד"יג אשדוד</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>רועי רייק</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>דניאל פרץ</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>חיים בוכריס והחברה הזאת שלו</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>רוני אילוז פלמחים</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>סולומון תורם מכפר הנוקדים</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>אמא של פלג ירדני</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>אור הראל זכרון</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>דביר טפירו</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>עומר בירן דחופפף</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>עומר מור יוסף דחופפף</div></div>
+
+        <div class="tl-section">לידים — ביז׳אוי</div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>מנחם זיתון</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>אלי איתן</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>אמיר בושנסקי</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>גל שחם</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-cold">קר</span>חזרתי — פימניקים</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>גל קון</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>יונתן איזיק</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>לדבר עם אביתר מלכה</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>סעיד אבולעפיה</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-warm">חם</span>אסף מבור חבר של גינזבורג</div></div>
+
+        <div class="tl-section">פיינדרים</div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-finder">פיינדר</span>אופיר מור</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-finder">פיינדר</span>סמדי כהן</div></div>
+
+        <div class="tl-section">לידים לקנייה עתידית</div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-future">עתידי</span>דניאל אוחנה</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-future">עתידי</span>עידן אלול</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-future">עתידי</span>לדבר שוב עם ארנרייך על שוק איטלקי</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-future">עתידי</span>גיא סיוון</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-future">עתידי</span>רועי זוליכה</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-future">עתידי</span>אריק שאולי</div></div>
+
+        <div class="tl-section">דיברתי וכרגע לא רלוונטי</div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-irrelevant">לא רלוונטי</span>נתי רייכר</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-irrelevant">לא רלוונטי</span>עומר שיף</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-irrelevant">לא רלוונטי</span>קלדרון</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-irrelevant">לא רלוונטי</span>עומר שיף</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-irrelevant">לא רלוונטי</span>רנצו</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-irrelevant">לא רלוונטי</span>ערד כהן</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-irrelevant">לא רלוונטי</span>יואב כוחן</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-irrelevant">לא רלוונטי</span>נדב סולומון</div></div>
+        <div class="tl-item"><div class="tl-check" onclick="toggleTask(this)"></div><div class="tl-text"><span class="lead-badge lb-irrelevant">לא רלוונטי</span>טל רובין</div></div>
+
+      </div>
+      <button class="save-btn" onclick="saveLeads()">💾 שמור לידים</button>
+      <div class="saved-msg" id="leads-saved"></div>
+    </div>
+
+  </div>
+
+<script>
+function toggleTask(el) {
+  el.classList.toggle('done');
+  const txt = el.nextElementSibling;
+  txt.classList.toggle('done-text');
+}
+
+async function saveTasks() {
+  const items = document.querySelectorAll('#tasks-container .tl-item');
+  const state = Array.from(items).map(i => i.querySelector('.tl-check').classList.contains('done'));
+  try {
+    await window.storage.set('tv_tasks', JSON.stringify(state));
+    const msg = document.getElementById('tasks-saved');
+    msg.textContent = '✓ נשמר'; setTimeout(() => msg.textContent = '', 2500);
+  } catch(e) {}
+}
+
+async function saveLeads() {
+  const items = document.querySelectorAll('#leads-container .tl-item');
+  const state = Array.from(items).map(i => i.querySelector('.tl-check').classList.contains('done'));
+  try {
+    await window.storage.set('tv_leads', JSON.stringify(state));
+    const msg = document.getElementById('leads-saved');
+    msg.textContent = '✓ נשמר'; setTimeout(() => msg.textContent = '', 2500);
+  } catch(e) {}
+}
+
+async function loadTasksLeads() {
+  try {
+    const t = await window.storage.get('tv_tasks');
+    if (t) {
+      const state = JSON.parse(t.value);
+      const items = document.querySelectorAll('#tasks-container .tl-item');
+      items.forEach((item, i) => {
+        if (state[i]) {
+          item.querySelector('.tl-check').classList.add('done');
+          item.querySelector('.tl-text').classList.add('done-text');
+        }
+      });
+    }
+  } catch(e) {}
+  try {
+    const l = await window.storage.get('tv_leads');
+    if (l) {
+      const state = JSON.parse(l.value);
+      const items = document.querySelectorAll('#leads-container .tl-item');
+      items.forEach((item, i) => {
+        if (state[i]) {
+          item.querySelector('.tl-check').classList.add('done');
+          item.querySelector('.tl-text').classList.add('done-text');
+        }
+      });
+    }
+  } catch(e) {}
+}
+loadTasksLeads();
+</script>
+
+</div>
+
+<!-- ══════════════════════ PAGE: LINKS ══════════════════════ -->
+<div class="page" id="page-links">
+
+  <div class="section">
+    <div class="section-label">ארכיון מסמכים</div>
+    <div class="links-grid">
+      <a href="https://drive.google.com/file/d/1bRVsuAKapOk6aGUHdUSESRRFik9cQfJM/view?usp=drive_link" target="_blank" class="link-card">
+        <div class="link-icon" style="background:#EEEDFE">📄</div>
+        <div><div class="link-name">חוזה Arquiteteia — פיליפה</div><div class="link-url">נחתם 8.6.2026 · $4,420</div></div>
+        <div class="link-arrow">↗</div>
+      </a>
+      <a href="https://drive.google.com/file/d/12vklhYTNW-kVURhKQ9EtAl156iYyWCeb/view?usp=drive_link" target="_blank" class="link-card">
+        <div class="link-icon" style="background:#FAEEDA">📸</div>
+        <div><div class="link-name">הצעת מאיה — יום צילום</div><div class="link-url">₪2,950 כולל מע"מ · ספטמבר 2026</div></div>
+        <div class="link-arrow">↗</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">קישורים מהירים</div>
+    <div class="links-grid">
+      <a href="https://terra-vida.life" target="_blank" class="link-card">
+        <div class="link-icon" style="background:#E1F5EE">🌐</div>
+        <div><div class="link-name">אתר Terra Vida</div><div class="link-url">terra-vida.life</div></div>
+        <div class="link-arrow">↗</div>
+      </a>
+      <a href="https://www.instagram.com/terravidakp" target="_blank" class="link-card">
+        <div class="link-icon" style="background:#EEEDFE">📸</div>
+        <div><div class="link-name">אינסטגרם</div><div class="link-url">@terravidakp</div></div>
+        <div class="link-arrow">↗</div>
+      </a>
+      <a href="https://www.instagram.com/arquiteteia" target="_blank" class="link-card">
+        <div class="link-icon" style="background:#FAEEDA">🎬</div>
+        <div><div class="link-name">Arquiteteia</div><div class="link-url">@arquiteteia</div></div>
+        <div class="link-arrow">↗</div>
+      </a>
+      <a href="https://compass-il.co.il" target="_blank" class="link-card">
+        <div class="link-icon" style="background:#E6F1FB">🧭</div>
+        <div><div class="link-name">Compass — נדב זנדברג</div><div class="link-url">compass-il.co.il</div></div>
+        <div class="link-arrow">↗</div>
+      </a>
+      <a href="https://captaininvest.co.il" target="_blank" class="link-card">
+        <div class="link-icon" style="background:#E1F5EE">⚓</div>
+        <div><div class="link-name">Captain Invest</div><div class="link-url">captaininvest.co.il</div></div>
+        <div class="link-arrow">↗</div>
+      </a>
+      <a href="https://wa.me/5511932031212" target="_blank" class="link-card">
+        <div class="link-icon" style="background:#E1F5EE">💬</div>
+        <div><div class="link-name">Felipe — Arquiteteia</div><div class="link-url">WhatsApp ישיר</div></div>
+        <div class="link-arrow">↗</div>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── TABS ────────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ── VILLA GRID ──────────────────────────────────────────────────────
+const villas = {
+  1:'sold',2:'open',3:'sold',4:'sold',5:'sold',
+  6:'sold',7:'sold',8:'sold',9:'internal',10:'sold',
+  11:'sold',12:'open',13:'sold',14:'open',15:'sold',16:'sold'
+};
+const vLabels = {sold:'נסגר',hot:'חם',open:'פתוח',internal:'פנימי'};
+const vClasses = {sold:'v-sold',hot:'v-hot',open:'v-open',internal:'v-internal'};
+const grid = document.getElementById('villa-grid');
+for(let i=1;i<=16;i++){
+  const s = villas[i]||'open';
+  const d = document.createElement('div');
+  d.className = 'villa ' + vClasses[s];
+  d.innerHTML = `<div class="villa-num">${i}</div><div class="villa-lbl">${vLabels[s]}</div>`;
+  if(i===9) d.title = 'קרן וגלרון';
+  grid.appendChild(d);
+}
+
+// ── PAYMENT TRACKER ─────────────────────────────────────────────────
+const TOTAL_BUDGET = 24950;
+const payments = [
+  // גשר
+  {id:'p1',  section:'גשר · 18.5–15.7',         name:'ממומן גשר (~$150)',                period:'מאי–יולי',                 plan:550,  roei:false},
+  // Arquiteteia — לפי חוזה
+  {id:'p3',  section:'Arquiteteia — לפי חוזה',  name:'תשלום 1 — חתימה (~$670)',          period:'תוך 5 ימי עסקים מחתימה',   plan:2500, roei:false},
+  {id:'p3b', section:null,                        name:'תשלום 2 — אחרי Film 1 (~$1,540)', period:'אחרי אספקת Film 1',        plan:5700, roei:false},
+  {id:'p9',  section:null,                        name:'תשלום 3 — סיום Step 4 (~$2,210)', period:'תוך 5 ימים מסיום Step 4',  plan:8200, roei:false},
+  // חודש 1 · 15.7–15.8
+  {id:'p5',  section:'חודש 1 · 15.7–15.8',      name:'רועי זוליכה — ממומן סרטון 1',     period:'יולי',                     plan:4000, roei:true},
+  // חודש 3 · 1.9–1.10
+  {id:'p12', section:'חודש 3 · 1.9–1.10',       name:'רועי זוליכה — ממומן שלב 3',       period:'ספטמבר',                   plan:4000, roei:true},
+  {id:'p19', section:null,                        name:'מאיה אשכנזי — יום צילום',          period:'סוף ספטמבר',               plan:2950, roei:false},
+];
+const statuses = {};
+
+function buildRows() {
+  const container = document.getElementById('pt-rows');
+  let html = '';
+  payments.forEach(p => {
+    if(p.section) html += `<div class="pt-section">${p.section}</div>`;
+    const amtColor = p.roei ? 'color:var(--coral);font-weight:600' : '';
+    html += `
+    <div class="pt-row">
+      <div style="flex:1"><div class="pt-name">${p.name}</div><div class="pt-period">${p.period}</div></div>
+      <div class="pt-actual-wrap"><div class="pt-actual-lbl">בפועל (₪)</div><input class="pt-actual" type="number" id="actual-${p.id}" placeholder="${p.plan}" oninput="updateTotals()"></div>
+      <div class="pt-plan" style="${amtColor}">₪${p.plan.toLocaleString()}</div>
+      <button class="status-btn pending" id="btn-${p.id}" onclick="toggleStatus('${p.id}')">טרם שולם</button>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function toggleStatus(id) {
+  const s = statuses[id] || 'pending';
+  const next = s === 'pending' ? 'paid' : s === 'paid' ? 'partial' : 'pending';
+  statuses[id] = next;
+  const btn = document.getElementById('btn-' + id);
+  btn.className = 'status-btn ' + next;
+  btn.textContent = next === 'paid' ? 'שולם ✓' : next === 'partial' ? 'חלקי' : 'טרם שולם';
+  updateTotals();
+}
+
+function updateTotals() {
+  let paid = 0;
+  payments.forEach(p => {
+    const actual = parseFloat(document.getElementById('actual-' + p.id)?.value);
+    const s = statuses[p.id] || 'pending';
+    if(s === 'paid') paid += isNaN(actual) ? p.plan : actual;
+    else if(s === 'partial' && !isNaN(actual)) paid += actual;
+  });
+  const remaining = Math.max(0, TOTAL_BUDGET - paid);
+  const pct = Math.round((paid / TOTAL_BUDGET) * 100);
+  document.getElementById('pt-paid').textContent = '₪' + paid.toLocaleString();
+  document.getElementById('pt-remaining').textContent = '₪' + remaining.toLocaleString();
+  document.getElementById('pt-pct').textContent = pct + '%';
+  document.getElementById('pt-bar').style.width = Math.min(100, pct) + '%';
+}
+
+async function savePayments() {
+  const data = { statuses: {...statuses}, notes: document.getElementById('pt-notes').value, actuals: {} };
+  payments.forEach(p => { data.actuals[p.id] = document.getElementById('actual-' + p.id)?.value || ''; });
+  try {
+    await window.storage.set('tv_payments_v2', JSON.stringify(data));
+    const msg = document.getElementById('pt-saved');
+    msg.textContent = '✓ נשמר';
+    setTimeout(() => msg.textContent = '', 2500);
+  } catch(e) { document.getElementById('pt-saved').textContent = 'שגיאה בשמירה'; }
+}
+
+async function loadPayments() {
+  try {
+    const res = await window.storage.get('tv_payments_v2');
+    if(!res) return;
+    const data = JSON.parse(res.value);
+    if(data.statuses) Object.entries(data.statuses).forEach(([id, s]) => {
+      statuses[id] = s;
+      const btn = document.getElementById('btn-' + id);
+      if(btn){ btn.className = 'status-btn ' + s; btn.textContent = s==='paid'?'שולם ✓':s==='partial'?'חלקי':'טרם שולם'; }
+    });
+    if(data.actuals) Object.entries(data.actuals).forEach(([id, v]) => {
+      const inp = document.getElementById('actual-' + id);
+      if(inp && v) inp.value = v;
+    });
+    if(data.notes) document.getElementById('pt-notes').value = data.notes;
+    updateTotals();
+  } catch(e) {}
+}
+
+buildRows();
+loadPayments();
+</script>
+</body>
+</html>
